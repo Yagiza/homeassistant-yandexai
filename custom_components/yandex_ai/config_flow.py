@@ -9,7 +9,6 @@ from __future__ import annotations
 from types import MappingProxyType
 from typing import Any
 
-import httpx
 import voluptuous as vol
 from homeassistant.components.ai_task import AITaskEntityFeature
 from homeassistant.components.ai_task.const import DATA_PREFERENCES
@@ -28,7 +27,7 @@ from homeassistant.helpers.selector import (BooleanSelector, NumberSelector,
                                              TextSelectorConfig,
                                              TextSelectorType)
 
-from .client import YandexAIStudioError, YandexAIClient
+from .client import (HTTP_ERRORS, YandexAIStudioError, YandexAIClient)
 from .const import (AI_TASK_KIND_IMAGE, AI_TASK_KIND_TEXT,
                     ASSIST_PARTIALLY_SUPPORTED_MODELS,
                     ASSIST_UNSUPPORTED_MODELS, CAP_TEXT_TO_IMAGE,
@@ -755,7 +754,10 @@ class YandexAIConfigFlow(ConfigFlow, domain=DOMAIN):
         self._async_abort_entries_match(user_input)
 
         client = YandexAIClient(
-            user_input[CONF_FOLDER_ID], user_input[CONF_API_KEY], timeout=10.0
+            self.hass,
+            user_input[CONF_FOLDER_ID],
+            user_input[CONF_API_KEY],
+            timeout=10.0,
         )
         try:
             await client.list_models()
@@ -764,10 +766,8 @@ class YandexAIConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors[CONF_API_KEY] = "invalid_credentials"
             else:
                 LOGGER.warning("Could not validate credentials: %s", err)
-        except httpx.HTTPError as err:
+        except HTTP_ERRORS as err:
             LOGGER.warning("Could not validate credentials: %s", err)
-        finally:
-            await client.close()
 
         if errors:
             return self.async_show_form(
@@ -1293,6 +1293,7 @@ class YandexAIConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> list[SelectOptionDict]:
         """Load available chat models from the provided credentials."""
         client = YandexAIClient(
+            self.hass,
             user_input[CONF_FOLDER_ID],
             user_input[CONF_API_KEY],
             enable_server_data_logging=user_input.get(
@@ -1303,11 +1304,9 @@ class YandexAIConfigFlow(ConfigFlow, domain=DOMAIN):
         )
         try:
             models = await client.list_models()
-        except (httpx.HTTPError, YandexAIStudioError) as err:
+        except (*HTTP_ERRORS, YandexAIStudioError) as err:
             LOGGER.warning("Failed to load the model list: %s", err)
             models = []
-        finally:
-            await client.close()
 
         options = [
             SelectOptionDict(
@@ -1569,7 +1568,7 @@ class ConversationFlowHandler(ConfigSubentryFlow):
         try:
             client: YandexAIClient = self._get_entry().runtime_data
             models = await client.list_models()
-        except (httpx.HTTPError, YandexAIStudioError) as err:
+        except (*HTTP_ERRORS, YandexAIStudioError) as err:
             LOGGER.warning("Failed to load the model list: %s", err)
             models = []
 
@@ -1826,7 +1825,7 @@ class AITaskDataFlowHandler(ConfigSubentryFlow):
         try:
             client: YandexAIClient = self._get_entry().runtime_data
             models = await client.list_models()
-        except (httpx.HTTPError, YandexAIStudioError) as err:
+        except (*HTTP_ERRORS, YandexAIStudioError) as err:
             LOGGER.warning("Failed to fetch models for AI Task: %s", err)
             models = []
 

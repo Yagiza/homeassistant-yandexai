@@ -11,7 +11,6 @@ import base64
 from collections.abc import AsyncGenerator
 from typing import Any
 
-import httpx
 from homeassistant.components import conversation
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.exceptions import HomeAssistantError
@@ -20,7 +19,7 @@ from homeassistant.helpers.entity import Entity
 from probatio import Schema as ProbatioSchema
 from probatio import to_openapi
 
-from .client import YandexAIStudioError, YandexAIClient
+from .client import (HTTP_ERRORS, YandexAIStudioError, YandexAIClient)
 from .const import (CONF_CHAT_MODEL, CONF_FOLDER_ID, CONF_FREQUENCY_PENALTY,
                     CONF_MAX_TOKENS, CONF_MAX_TOOL_ITERATIONS,
                     CONF_MODEL_VERSION, CONF_PRESENCE_PENALTY,
@@ -232,7 +231,7 @@ class YandexAIEntity(Entity):
                     translation_key="yandex_cloud_error",
                     translation_placeholders={"details": err.message},
                 ) from err
-            except httpx.HTTPError as err:
+            except HTTP_ERRORS as err:
                 LOGGER.exception("Error talking to Yandex AI Studio: %s", err)
                 raise HomeAssistantError(
                     translation_domain=DOMAIN,

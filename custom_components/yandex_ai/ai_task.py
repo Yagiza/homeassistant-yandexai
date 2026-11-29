@@ -10,8 +10,6 @@ import json
 from json import JSONDecodeError
 from typing import TYPE_CHECKING, Any
 
-import httpx
-
 from homeassistant.components import ai_task, conversation
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant
@@ -22,7 +20,8 @@ from homeassistant.helpers.entity_platform import (
 from homeassistant.util.json import json_loads
 
 from . import YandexAIConfigEntry
-from .client import GeneratedImage, YandexAIStudioError, YandexAIClient
+from .client import (GeneratedImage, HTTP_ERRORS, YandexAIStudioError,
+                     YandexAIClient)
 from .const import (CAP_IMAGE_TO_TEXT, CAP_TEXT_TO_IMAGE, CAP_TEXT_TO_TEXT,
                     CONF_CHAT_MODEL, CONF_FREQUENCY_PENALTY, CONF_FOLDER_ID,
                     CONF_IMAGE_N, CONF_IMAGE_NEGATIVE_PROMPT, CONF_IMAGE_SEED,
@@ -251,7 +250,7 @@ class YandexAITaskEntity(ai_task.AITaskEntity, YandexAIEntity):
                     err.message,
                 )
                 last_err = err
-            except httpx.HTTPError as err:
+            except HTTP_ERRORS as err:
                 LOGGER.exception(
                     "Error generating image with %s: %s", image_model, err
                 )
@@ -434,7 +433,7 @@ class YandexAITaskEntity(ai_task.AITaskEntity, YandexAIEntity):
                 presence_penalty=options.get(CONF_PRESENCE_PENALTY),
                 top_k=options.get(CONF_TOP_K),
             )
-        except httpx.HTTPError as err:
+        except HTTP_ERRORS as err:
             LOGGER.exception("Error talking to Yandex AI Studio: %s", err)
             raise HomeAssistantError(
                 translation_domain=DOMAIN,

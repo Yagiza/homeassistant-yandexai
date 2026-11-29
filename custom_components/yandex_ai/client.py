@@ -15,7 +15,17 @@ from typing import Any
 import httpx
 from httpx_sse import EventSource
 
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.httpx_client import create_async_httpx_client
+
 from .const import (DEFAULT_BASE_URL, DEFAULT_IMAGE_BASE_URL, LOGGER)
+
+try:
+    import httpx2
+
+    HTTP_ERRORS: tuple[type[Exception], ...] = (httpx.HTTPError, httpx2.HTTPError)
+except ImportError:
+    HTTP_ERRORS: tuple[type[Exception], ...] = (httpx.HTTPError,)
 
 
 class YandexAIStudioError(Exception):
@@ -87,6 +97,7 @@ class YandexAIClient:
 
     def __init__(
         self,
+        hass: HomeAssistant,
         folder_id: str,
         api_key: str,
         *,
@@ -95,7 +106,8 @@ class YandexAIClient:
     ) -> None:
         """Initialize the client."""
         self._folder_id = folder_id
-        self._client = httpx.AsyncClient(
+        self._client = create_async_httpx_client(
+            hass,
             base_url=DEFAULT_BASE_URL,
             headers={
                 "Authorization": f"Bearer {api_key}",
@@ -105,12 +117,8 @@ class YandexAIClient:
                     "true" if enable_server_data_logging else "false"
                 ),
             },
-            timeout=httpx.Timeout(timeout, connect=10.0),
+            timeout=(10.0, timeout, timeout, timeout),
         )
-
-    async def close(self) -> None:
-        """Close the underlying HTTP client."""
-        await self._client.aclose()
 
     def _raise_for_status(self, response: httpx.Response) -> None:
         """Raise a YandexAIStudioError with a readable message on HTTP errors."""

@@ -9,7 +9,6 @@ from __future__ import annotations
 import inspect
 from types import MappingProxyType
 
-import httpx
 from homeassistant.components.ai_task import AITaskEntityFeature
 from homeassistant.components.ai_task.const import DATA_PREFERENCES
 from homeassistant.config_entries import (ConfigEntry, ConfigSubentry)
@@ -23,7 +22,7 @@ from homeassistant.helpers import issue_registry
 from homeassistant.helpers.issue_registry import IssueSeverity
 from homeassistant.helpers.typing import ConfigType
 
-from .client import YandexAIStudioError, YandexAIClient
+from .client import (HTTP_ERRORS, YandexAIStudioError, YandexAIClient)
 from .const import (AI_TASK_KIND_IMAGE, AI_TASK_KIND_TEXT,
                     CAP_IMAGE_TO_TEXT, CAP_TEXT_TO_IMAGE, CAP_TEXT_TO_TEXT,
                     CONF_AI_TASK_KIND, CONF_CHAT_MODEL,
@@ -108,6 +107,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: YandexAIConfigEntry) -> 
     )
 
     client = YandexAIClient(
+        hass,
         folder_id=entry.data[CONF_FOLDER_ID],
         api_key=entry.data[CONF_API_KEY],
         enable_server_data_logging=enable_server_data_logging,
@@ -120,12 +120,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: YandexAIConfigEntry) -> 
             LOGGER.error("Invalid API key or folder ID: %s", err)
             return False
         raise ConfigEntryNotReady(f"Cannot connect to Yandex AI Studio: {err}") from err
-    except httpx.HTTPError as err:
+    except HTTP_ERRORS as err:
         raise ConfigEntryNotReady(f"Cannot connect to Yandex AI Studio: {err}") from err
-    finally:
-        await client.close()
 
     entry.runtime_data = YandexAIClient(
+        hass,
         folder_id=entry.data[CONF_FOLDER_ID],
         api_key=entry.data[CONF_API_KEY],
         enable_server_data_logging=enable_server_data_logging,
@@ -581,10 +580,7 @@ def _async_ensure_default_subentries(
 
 async def async_unload_entry(hass: HomeAssistant, entry: YandexAIConfigEntry) -> bool:
     """Unload Yandex AI."""
-    unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if unloaded:
-        await entry.runtime_data.close()
-    return unloaded
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 async def async_migrate_integration(hass: HomeAssistant) -> None:

@@ -33,7 +33,8 @@ TLDR: Добавьте интеграцию, используя голубые �
 
 ## Примеры использования
 
-Примеры использования можно найти в [блоге автора оригинальной интеграции](https://mansmarthome.info/tags/yandexgpt/). Кроме того, про первую версию интеграции [автор оригинальной интеграции](https://github.com/black-roland) рассказывал на [YouTube](https://www.youtube.com/watch?v=C1KcW--vnUo).
+Пример использования ИИ-задачи генерации данных с помощью мультимодальной LLM можно посмотреть в этом видео на [VK Видео](https://vkvideo.ru/video-230353966_456239059), [Rutube](https://rutube.ru/video/24152c08432afc2db0eb2e9d1ed15e6f/) и [Дзен](https://dzen.ru/video/watch/6b0adc0e3ffc4c0c79a96eff). Это же видео на YouTube смотрите в [английской версии](#yandex-ai-integration-for-home-assistant) этого текста.
+Другие примеры использования (старых возможностей) можно найти в [блоге автора оригинальной интеграции](https://mansmarthome.info/tags/yandexgpt/). Кроме того, про первую версию интеграции [автор оригинальной интеграции](https://github.com/black-roland) рассказывал на [YouTube](https://www.youtube.com/watch?v=C1KcW--vnUo).
 
 <p>
   <img src="https://github.com/user-attachments/assets/c4f2520d-a1e7-433b-99d6-9db29b2c99f1" height="340px" alt="Assist" />
@@ -102,6 +103,17 @@ Yandex AI Studio is a cloud service with pricing according to Yandex Cloud tarif
 ## Set up
 
 Use blue buttons above to install and configure the integration. Please check out the official documentation on how to retrieve [folder ID](https://yandex.cloud/en/docs/resource-manager/operations/folder/get-id) and [API key](https://yandex.cloud/en/docs/iam/operations/api-key/create). For a service account it's required to set the following role: `ai.languageModels.user`.
+
+## Use cases
+
+You can watch an example of a data generation AI task using a multimodal LLM in this [video](https://youtu.be/NuigWhQm9sg). More use case examples (of older features) can be found in [the original integration author's blog](https://mansmarthome.info/tags/yandexgpt/). The [original integration author](https://github.com/black-roland) also talked about the first version of the integration on [YouTube](https://www.youtube.com/watch?v=C1KcW--vnUo).
+
+Note that the examples in the links above are in Russian — you can use automatic translation.
+
+<p>
+  <img src="https://github.com/user-attachments/assets/c4f2520d-a1e7-433b-99d6-9db29b2c99f1" height="340px" alt="Assist" />
+  <img src="https://github.com/user-attachments/assets/34f05829-7a10-4087-8596-5087b8310533" height="340px" alt="Morning digests" />
+</p>
 
 ## Image generation
 

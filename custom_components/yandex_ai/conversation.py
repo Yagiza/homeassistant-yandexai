@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-import httpx
 from homeassistant.components import conversation
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.const import CONF_LLM_HASS_API, MATCH_ALL
@@ -18,7 +17,7 @@ from homeassistant.helpers import intent, template
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import YandexAIConfigEntry
-from .client import YandexAIStudioError, YandexAIClient
+from .client import (HTTP_ERRORS, YandexAIStudioError, YandexAIClient)
 from .const import (CONF_FREQUENCY_PENALTY, CONF_MAX_TOKENS,
                     CONF_MAX_TOOL_ITERATIONS, CONF_NO_HA_DEFAULT_PROMPT,
                     CONF_PRESENCE_PENALTY, CONF_PROMPT, CONF_REASONING_EFFORT,
@@ -167,7 +166,7 @@ class YandexAIConversationEntity(
                 translation_key="yandex_cloud_error",
                 translation_placeholders={"details": err.message},
             ) from err
-        except httpx.HTTPError as err:
+        except HTTP_ERRORS as err:
             LOGGER.exception("Error talking to Yandex AI Studio: %s", err)
             raise HomeAssistantError(
                 translation_domain=DOMAIN,
