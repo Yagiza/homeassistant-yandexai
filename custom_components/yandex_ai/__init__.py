@@ -13,7 +13,7 @@ from homeassistant.components.ai_task import AITaskEntityFeature
 from homeassistant.components.ai_task.const import DATA_PREFERENCES
 from homeassistant.config_entries import (ConfigEntry, ConfigSubentry)
 from homeassistant.const import (CONF_API_KEY, CONF_LLM_HASS_API, Platform)
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
@@ -290,7 +290,8 @@ def _ai_task_entity_display_name(
     return subentry.title or entity_id
 
 
-async def _async_apply_ai_task_preferences(
+@callback
+def _async_apply_ai_task_preferences(
     hass: HomeAssistant, desired: dict[str, str]
 ) -> bool:
     """Apply supported AI task preferences and persist the result."""
@@ -298,47 +299,25 @@ async def _async_apply_ai_task_preferences(
     if preferences is None or not desired:
         return False
 
-    supported_keys = set(getattr(preferences, "KEYS", ()))
     set_preferences = getattr(preferences, "async_set_preferences", None)
-    if callable(set_preferences):
-        try:
-            signature = inspect.signature(set_preferences)
-            supported_keys.update(
-                parameter for parameter in signature.parameters
-            )
-        except (TypeError, ValueError):
-            pass
-
-    applied: list[str] = []
-    if callable(set_preferences):
-        kwargs = {
-            preference_key: entity_id
-            for preference_key, entity_id in desired.items()
-            if preference_key in supported_keys
-        }
-        if kwargs:
-            set_preferences(**kwargs)
-            applied.extend(kwargs.values())
-    else:
-        for preference_key, entity_id in desired.items():
-            if preference_key in supported_keys:
-                setattr(preferences, preference_key, entity_id)
-                applied.append(entity_id)
-
-    if not applied:
+    if not callable(set_preferences):
         return False
 
-    store = getattr(preferences, "_store", None)
-    as_dict = getattr(preferences, "as_dict", None)
-    if store is not None and callable(as_dict) and hasattr(store, "async_save"):
-        try:
-            await store.async_save(as_dict())
-        except Exception:
-            LOGGER.warning(
-                "Could not persist AI task preferences", exc_info=True
-            )
-            return False
+    supported_keys = set(getattr(preferences, "KEYS", ()))
+    try:
+        supported_keys = set(inspect.signature(set_preferences).parameters)
+    except (TypeError, ValueError):
+        pass
 
+    kwargs = {
+        preference_key: entity_id
+        for preference_key, entity_id in desired.items()
+        if preference_key in supported_keys
+    }
+    if not kwargs:
+        return False
+
+    set_preferences(**kwargs)
     return True
 
 
@@ -364,7 +343,7 @@ async def _async_install_ai_task_preferences(
             desired[preference_key] = entity_id
 
     if desired:
-        await _async_apply_ai_task_preferences(hass, desired)
+        _async_apply_ai_task_preferences(hass, desired)
 
 
 def _async_entity_supports_feature(

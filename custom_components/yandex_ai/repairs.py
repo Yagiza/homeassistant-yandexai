@@ -164,7 +164,7 @@ class YandexAIAITaskPreferenceRepairFlow(RepairsFlow):
             )
             return self.async_abort(reason="no_changes")
 
-        applied = await _async_apply_ai_task_preferences(self.hass, desired)
+        applied = _async_apply_ai_task_preferences(self.hass, desired)
         if not applied:
             remaining_problem, remaining_candidates = (
                 _async_problematic_ai_task_preferences(self.hass, entry)
