@@ -99,6 +99,7 @@ ASSIST_PARTIALLY_SUPPORTED_MODELS = ["yandexgpt-lite"]
 # Yandex AI Studio models that accept images in the chat (OpenAI image_url)
 MULTIMODAL_MODELS = (
     "deepseek-v4.1-flash",
+    "glm-5.4",
     "qwen3.6-35b-a3b",
 )
 
